@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local demonstration of the OpsFlo assessment tasks">
+  <title>OpsFlo Assessment Demo</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17212b; background: #f2f5f7; }
+    body { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    header, section { background: white; border: 1px solid #dce3e8; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    h1 { margin-top: 0; }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    .notice { padding: .8rem 1rem; background: #fff3d6; border-left: 4px solid #d49100; border-radius: 4px; }
+    label { display: block; font-weight: 650; margin: .9rem 0 .35rem; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 90px; padding: .7rem; border: 1px solid #aeb9c2; border-radius: 6px; font: inherit; }
+    button { margin-top: .75rem; background: #075e70; color: white; border: 0; border-radius: 6px; padding: .65rem 1rem; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7f8; padding: .8rem; border-radius: 6px; min-height: 1.2rem; }
+    .subtle { color: #53616d; font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OpsFlo Assessment Demo</h1>
+    <p class="notice"><strong>Demo only.</strong> Task 1 uses a shared, ephemeral SQLite store without a record-history endpoint. Task 5 is an explicitly simulated offline mock; it never contacts an LLM and uses no credentials. Data may reset when the service restarts or redeploys.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="task1-title">
+      <h2 id="task1-title">Task 1 — Maintenance complaint</h2>
+      <form id="complaint-form">
+        <label for="complaint">Describe the maintenance issue (up to 1,500 characters)</label>
+        <textarea id="complaint" name="complaint" maxlength="1500" required></textarea>
+        <button type="submit">Classify and store</button>
+      </form>
+      <pre id="complaint-result" aria-live="polite"></pre>
+    </section>
+
+    <section aria-labelledby="task5-title">
+      <h2 id="task5-title">Task 5 — Tool calling (offline simulation)</h2>
+      <p class="subtle">Try a complete request such as “Calculate downtime for 5 hours at 2000 per hour”, “Estimate repair cost with 5000 parts and 3000 labour”, or “Summarize this maintenance report: The motor stopped. The bearing is damaged.”</p>
+      <form id="tool-form">
+        <label for="query">Request (up to 2,000 characters)</label>
+        <textarea id="query" name="query" maxlength="2000" required></textarea>
+        <button type="submit">Run offline mock</button>
+      </form>
+      <pre id="tool-result" aria-live="polite"></pre>
+    </section>
+  </main>
+  <script>
+    async function submitJson(form, endpoint, outputId, field) {
+      const output = document.getElementById(outputId);
+      const button = form.querySelector("button");
+      button.disabled = true;
+      output.textContent = "Processing...";
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ [field]: form.elements[field].value })
+        });
+        const data = await response.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch {
+        output.textContent = "Request failed. Please try again.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+    document.getElementById("complaint-form").addEventListener("submit", event => {
+      event.preventDefault();
+      submitJson(event.currentTarget, "/api/task1/complaints", "complaint-result", "complaint");
+    });
+    document.getElementById("tool-form").addEventListener("submit", event => {
+      event.preventDefault();
+      submitJson(event.currentTarget, "/api/task5/query", "tool-result", "query");
+    });
+  </script>
+</body>
+</html>

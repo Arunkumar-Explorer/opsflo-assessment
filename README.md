@@ -5,8 +5,9 @@ This workspace implements exactly two assessment tasks:
 - **Task 1:** Intelligent Maintenance Agent
 - **Task 5:** Structured Tool Calling
 
-The implementation uses only the Python standard library: SQLite for Task 1 and an
-OpenAI-compatible HTTP API for Task 5. No third-party package is required.
+The task CLIs use the Python standard library: SQLite for Task 1 and an
+OpenAI-compatible HTTP API for Task 5. The separate demo web UI uses pinned FastAPI
+and Uvicorn dependencies.
 
 ## Selected requirements
 
@@ -34,6 +35,11 @@ task5/
   llm_handler.py
   executor.py
   logger.py
+webapp.py
+web/
+  index.html
+requirements.txt
+render.yaml
 tests/
 documentation/
 sample_inputs/
@@ -119,6 +125,15 @@ for Task 1. They do not call a live API or require credentials.
 All Task 5 files under `sample_outputs` and `logs/simulated_execution_logs.jsonl`
 are explicitly offline mock/simulation artifacts. They were not produced by or
 verified against a live LLM provider.
+
+## Demo web UI (not deployed)
+
+The project includes a small FastAPI UI. Task 1 uses ephemeral SQLite without a
+shared-record browsing endpoint. Task 5 is explicitly offline/mock only and does
+not use an LLM credential. Data may reset when the service restarts or redeploys.
+
+See [demo deployment instructions](documentation/demo_deployment.md). A Render
+configuration is included, but the service has not been published or deployed.
 
 ## Architecture
 
