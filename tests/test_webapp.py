@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import json
 import tempfile
@@ -6,7 +7,14 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from webapp import MAX_COMPLAINT_LENGTH, MAX_QUERY_LENGTH, create_app
+from task1.database import MaintenanceDatabase
+from webapp import (
+    MAX_COMPLAINT_LENGTH,
+    MAX_QUERY_LENGTH,
+    MAX_REQUEST_BODY_BYTES,
+    RequestBodyLimitMiddleware,
+    create_app,
+)
 
 
 class DemoWebAppTests(unittest.TestCase):
@@ -24,6 +32,7 @@ class DemoWebAppTests(unittest.TestCase):
         self.assertEqual(home.status_code, 200)
         self.assertIn("offline mock", home.text.lower())
         self.assertIn("ephemeral sqlite", home.text.lower())
+        self.assertIn("sample, non-sensitive data", home.text.lower())
 
         health = self.client.get("/health")
         self.assertEqual(health.json()["task5_mode"], "offline_mock")
@@ -53,6 +62,62 @@ class DemoWebAppTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
         self.assertNotIn("x" * 50, response.text)
+
+    def test_request_body_byte_limit(self) -> None:
+        response = self.client.post(
+            "/api/task5/query",
+            content=b"x" * (MAX_REQUEST_BODY_BYTES + 1),
+            headers={"content-type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 413)
+        self.assertNotIn("x" * 50, response.text)
+
+    def test_submission_rate_limit(self) -> None:
+        limited_client = TestClient(
+            create_app(
+                Path(self.temporary_directory.name) / "rate-limited.db",
+                rate_limit=2,
+                rate_limit_window_seconds=60,
+            )
+        )
+        try:
+            for complaint in ("first", "second"):
+                response = limited_client.post(
+                    "/api/task1/complaints",
+                    json={"complaint": complaint},
+                )
+                self.assertEqual(response.status_code, 200)
+
+            rejected = limited_client.post(
+                "/api/task5/query",
+                json={"query": "What is preventive maintenance?"},
+            )
+            self.assertEqual(rejected.status_code, 429)
+            self.assertGreaterEqual(int(rejected.headers["retry-after"]), 1)
+        finally:
+            limited_client.close()
+
+    def test_task1_storage_is_capped(self) -> None:
+        database_path = Path(self.temporary_directory.name) / "capped.db"
+        capped_client = TestClient(
+            create_app(database_path, max_stored_complaints=2)
+        )
+        try:
+            for complaint in ("first complaint", "second complaint", "third complaint"):
+                response = capped_client.post(
+                    "/api/task1/complaints",
+                    json={"complaint": complaint},
+                )
+                self.assertEqual(response.status_code, 200)
+        finally:
+            capped_client.close()
+
+        stored = MaintenanceDatabase(database_path).list_records()
+        self.assertEqual(len(stored), 2)
+        self.assertEqual(
+            {record["complaint"] for record in stored},
+            {"second complaint", "third complaint"},
+        )
 
     def test_task5_uses_existing_flow_with_offline_mock(self) -> None:
         response = self.client.post(
@@ -91,6 +156,38 @@ class DemoWebAppTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(sentinel, "\n".join(captured.output))
+
+
+class RequestBodyLimitMiddlewareTests(unittest.TestCase):
+    def test_streaming_body_without_content_length_is_limited(self) -> None:
+        called = False
+        responses = []
+        chunks = [
+            {"type": "http.request", "body": b"123456", "more_body": True},
+            {"type": "http.request", "body": b"78901", "more_body": False},
+        ]
+
+        async def app(scope, receive, send):
+            nonlocal called
+            called = True
+
+        async def receive():
+            return chunks.pop(0)
+
+        async def send(message):
+            responses.append(message)
+
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/task1/complaints",
+            "headers": [],
+        }
+        middleware = RequestBodyLimitMiddleware(app, max_body_bytes=10)
+        asyncio.run(middleware(scope, receive, send))
+
+        self.assertFalse(called)
+        self.assertEqual(responses[0]["status"], 413)
 
 
 if __name__ == "__main__":

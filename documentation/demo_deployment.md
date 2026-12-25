@@ -8,6 +8,11 @@ code. It is not deployed or published.
 - Task 1 posts each complaint to the existing classifier and stores it in SQLite.
   The web API returns only the current request's result; there is no endpoint for
   reading a shared complaint history or other users' records.
+- The UI asks users to use sample, non-sensitive data. Request bodies are limited to
+  16 KiB, individual fields are limited by character count, and submissions are
+  limited to 10 per minute per observed client address.
+- Task 1 retains at most 500 complaints in SQLite; older rows are deleted as new
+  records arrive. This is a shared, best-effort demo cap, not durable retention.
 - SQLite is stored at `OPSFLO_DB_PATH`, defaulting to the operating system temporary
   directory. Render is configured to use `/tmp/opsflo-demo/maintenance.db`. This
   filesystem is ephemeral: records can disappear after a restart, redeploy, or
@@ -32,10 +37,12 @@ python -m uvicorn webapp:app --reload
 
 Open `http://127.0.0.1:8000`. Health check: `http://127.0.0.1:8000/health`.
 The app also accepts `OPSFLO_DB_PATH` to choose another SQLite file path.
+For the test suite, install `requirements-test.txt` instead; it includes the
+runtime requirements and pinned TestClient dependency.
 
 ## Render configuration
 
-`render.yaml` describes a free Render web service. After importing the project into
+`render.yaml` describes a free Render web service and pins Python 3.12.8. After importing the project into
 Render, the intended build and start commands are:
 
 ```text
@@ -52,8 +59,12 @@ pinned in the root `requirements.txt`; the task CLI requirements remain stdlib-o
 
 ## Limits before public use
 
-- This demo has no authentication, authorization, CSRF protection, rate limiting,
-  abuse monitoring, or durable database.
+- This demo has no authentication, authorization, CSRF protection, abuse monitoring,
+  or durable database.
+- The in-memory rate limiter is process-local and can be affected by a shared proxy
+  address; it is not a substitute for edge-level controls and may reset on restart.
+- The 500-row cap bounds stored records, but transient SQLite writes and filesystem
+  usage still depend on the host's available temporary storage.
 - Do not add a complaint-history endpoint without user authorization and access
   controls.
 - Ephemeral SQLite is for demonstration only. Use a managed persistent database

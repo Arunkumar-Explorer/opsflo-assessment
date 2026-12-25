@@ -11,6 +11,15 @@ OpsFlo Assignment.pdf
 OpsFlo – AI Developer Intern_ Assignment Ref Material.txt
 task5/logs/*
 !task5/logs/simulated_execution_logs.jsonl*
-__pycache__/
-.pytest_cache/*
-!task5/logs/simulated_execution_logs.jsonl
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/

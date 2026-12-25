@@ -101,6 +101,15 @@ The default log is `task5/logs/execution_logs.jsonl`.
 
 ## Tests
 
+Install the pinned web test dependencies when preparing a local development
+environment:
+
+```powershell
+python -m pip install -r requirements-test.txt
+```
+
+Then run:
+
 ```powershell
 python -m unittest discover -s tests -v
 ```
@@ -134,6 +143,9 @@ not use an LLM credential. Data may reset when the service restarts or redeploys
 
 See [demo deployment instructions](documentation/demo_deployment.md). A Render
 configuration is included, but the service has not been published or deployed.
+The UI asks for sample non-sensitive data, caps request bodies and submission rates,
+and retains no more than 500 Task 1 records in its ephemeral database. The test
+dependencies are listed separately in `requirements-test.txt`.
 
 ## Architecture
 

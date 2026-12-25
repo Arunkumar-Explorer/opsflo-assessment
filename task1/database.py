@@ -34,7 +34,9 @@ class MaintenanceDatabase:
                 """
             )
 
-    def insert(self, result: MaintenanceResult) -> int:
+    def insert(self, result: MaintenanceResult, max_records: int | None = None) -> int:
+        if max_records is not None and max_records < 1:
+            raise ValueError("max_records must be at least 1")
         with self._connect() as connection:
             cursor = connection.execute(
                 """
@@ -43,7 +45,20 @@ class MaintenanceDatabase:
                 """,
                 (result.complaint, result.category, result.priority),
             )
-            return int(cursor.lastrowid)
+            record_id = int(cursor.lastrowid)
+            if max_records is not None:
+                connection.execute(
+                    """
+                    DELETE FROM maintenance_complaints
+                    WHERE id NOT IN (
+                        SELECT id FROM maintenance_complaints
+                        ORDER BY id DESC
+                        LIMIT ?
+                    )
+                    """,
+                    (max_records,),
+                )
+            return record_id
 
     def list_records(self, limit: int = 100) -> list[dict]:
         if limit < 1:
