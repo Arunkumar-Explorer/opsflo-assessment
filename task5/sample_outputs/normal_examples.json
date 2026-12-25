@@ -1,0 +1,41 @@
+{
+  "mode": "simulated_offline_mock",
+  "live_llm": false,
+  "examples": [
+    {
+      "user_query": "Calculate downtime for 5 hours at 2000 per hour",
+      "selected_tool": "calculate_downtime",
+      "arguments": {"hours": 5, "cost_per_hour": 2000},
+      "status": "success",
+      "final_result": {"tool_name": "calculate_downtime", "status": "success", "result": {"total_cost": 10000.0}}
+    },
+    {
+      "user_query": "Estimate repair cost with 5000 parts and 3000 labour",
+      "selected_tool": "estimate_repair_cost",
+      "arguments": {"parts_cost": 5000, "labor_cost": 3000},
+      "status": "success",
+      "final_result": {"tool_name": "estimate_repair_cost", "status": "success", "result": {"total_cost": 8000.0}}
+    },
+    {
+      "user_query": "Summarize this maintenance report: The motor stopped. The bearing is damaged.",
+      "selected_tool": "generate_summary",
+      "arguments": {"report_text": "The motor stopped. The bearing is damaged."},
+      "status": "success",
+      "final_result": {"tool_name": "generate_summary", "status": "success", "result": {"summary": "The motor stopped. The bearing is damaged."}}
+    },
+    {
+      "user_query": "What is preventive maintenance?",
+      "selected_tool": null,
+      "arguments": null,
+      "status": "no_tool",
+      "final_result": {"answer": "Preventive maintenance is routine work intended to prevent failures."}
+    },
+    {
+      "user_query": "How should a conveyor belt be cleaned?",
+      "selected_tool": null,
+      "arguments": null,
+      "status": "no_tool",
+      "final_result": {"answer": "Follow the site lockout and cleaning procedure."}
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Calculate downtime
+Calculate downtime for negative hours
+Calculate downtime

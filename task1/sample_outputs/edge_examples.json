@@ -1,0 +1,17 @@
+[
+  {
+    "complaint": "Something is wrong with the machine",
+    "category": "Unknown",
+    "priority": "Low"
+  },
+  {
+    "complaint": "The machine is not responding",
+    "category": "Unknown",
+    "priority": "Low"
+  },
+  {
+    "complaint": "",
+    "status": "error",
+    "error": "complaint must not be empty"
+  }
+]

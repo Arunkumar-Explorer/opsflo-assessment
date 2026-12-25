@@ -1,0 +1,5 @@
+Calculate downtime for 5 hours at 2000 per hour
+Estimate repair cost with 5000 parts and 3000 labour
+Summarize this maintenance report: The motor stopped. The bearing is damaged.
+What is preventive maintenance?
+How should a conveyor belt be cleaned?

@@ -1,0 +1,19 @@
+{
+  "mode": "simulated_offline_mock",
+  "live_llm": false,
+  "user_query": "Calculate downtime for 5 hours at 2000 per hour",
+  "selected_tool": "calculate_downtime",
+  "arguments": {
+    "hours": 5,
+    "cost_per_hour": 2000
+  },
+  "status": "success",
+  "final_result": {
+    "tool_name": "calculate_downtime",
+    "status": "success",
+    "result": {
+      "total_cost": 10000.0
+    }
+  },
+  "llm_response": "The downtime cost is 10,000."
+}

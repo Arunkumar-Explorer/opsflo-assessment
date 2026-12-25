@@ -1,0 +1,7 @@
+{
+  "status": "success",
+  "id": 1,
+  "complaint": "Motor wiring is damaged",
+  "category": "Electrical",
+  "priority": "High"
+}

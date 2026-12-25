@@ -1,0 +1,27 @@
+{
+  "mode": "simulated_offline_mock",
+  "live_llm": false,
+  "examples": [
+    {
+      "user_query": "Calculate downtime",
+      "selected_tool": "calculate_downtime",
+      "arguments": null,
+      "status": "error",
+      "final_result": {"tool_name": "calculate_downtime", "status": "error", "error": "missing required argument(s): hours, cost_per_hour"}
+    },
+    {
+      "user_query": "Calculate downtime for negative hours",
+      "selected_tool": "calculate_downtime",
+      "arguments": {"hours": -5, "cost_per_hour": 2000},
+      "status": "error",
+      "final_result": {"tool_name": "calculate_downtime", "status": "error", "error": "hours must be between 0 and 8760"}
+    },
+    {
+      "user_query": "Calculate downtime",
+      "selected_tool": "calculate_downtime",
+      "arguments": null,
+      "status": "error",
+      "final_result": {"tool_name": "calculate_downtime", "status": "error", "error": "arguments are not valid JSON: Expecting value"}
+    }
+  ]
+}

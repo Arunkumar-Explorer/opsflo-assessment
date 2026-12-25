@@ -1,0 +1,27 @@
+[
+  {
+    "complaint": "Motor wiring is damaged",
+    "category": "Electrical",
+    "priority": "High"
+  },
+  {
+    "complaint": "Conveyor belt is making noise",
+    "category": "Mechanical",
+    "priority": "Medium"
+  },
+  {
+    "complaint": "Temperature sensor is not responding",
+    "category": "Sensor",
+    "priority": "Medium"
+  },
+  {
+    "complaint": "Pump pressure reading is inaccurate",
+    "category": "Sensor",
+    "priority": "Medium"
+  },
+  {
+    "complaint": "The control panel display is blank",
+    "category": "Sensor",
+    "priority": "Low"
+  }
+]

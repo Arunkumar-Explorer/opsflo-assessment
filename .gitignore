@@ -1,0 +1,13 @@
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.assignment_temp/
+OpsFlo Assignment.pdf
+OpsFlo – AI Developer Intern_ Assignment Ref Material.txt
+task5/logs/*
+!task5/logs/simulated_execution_logs.jsonl
