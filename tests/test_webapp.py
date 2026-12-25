@@ -31,8 +31,13 @@ class DemoWebAppTests(unittest.TestCase):
         home = self.client.get("/")
         self.assertEqual(home.status_code, 200)
         self.assertIn("offline mock", home.text.lower())
+        self.assertIn("offline mock · no live llm", home.text.lower())
         self.assertIn("ephemeral sqlite", home.text.lower())
         self.assertIn("sample, non-sensitive data", home.text.lower())
+        self.assertIn("10 submissions/minute", home.text.lower())
+        self.assertIn("up to 500 task 1 records", home.text.lower())
+        self.assertIn('aria-live="polite"', home.text.lower())
+        self.assertNotIn("https://", home.text.lower())
 
         health = self.client.get("/health")
         self.assertEqual(health.json()["task5_mode"], "offline_mock")

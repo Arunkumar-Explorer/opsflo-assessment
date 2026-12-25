@@ -3,78 +3,620 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Local demonstration of the OpsFlo assessment tasks">
-  <title>OpsFlo Assessment Demo</title>
+  <meta name="description" content="A limited demonstration of two OpsFlo assessment tasks">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>OpsFlo | Assessment Demo</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17212b; background: #f2f5f7; }
-    body { max-width: 900px; margin: 0 auto; padding: 2rem 1rem 4rem; }
-    header, section { background: white; border: 1px solid #dce3e8; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
-    h1 { margin-top: 0; }
-    h2 { margin-top: 0; font-size: 1.2rem; }
-    .notice { padding: .8rem 1rem; background: #fff3d6; border-left: 4px solid #d49100; border-radius: 4px; }
-    label { display: block; font-weight: 650; margin: .9rem 0 .35rem; }
-    textarea { box-sizing: border-box; width: 100%; min-height: 90px; padding: .7rem; border: 1px solid #aeb9c2; border-radius: 6px; font: inherit; }
-    button { margin-top: .75rem; background: #075e70; color: white; border: 0; border-radius: 6px; padding: .65rem 1rem; font: inherit; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: wait; }
-    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7f8; padding: .8rem; border-radius: 6px; min-height: 1.2rem; }
-    .subtle { color: #53616d; font-size: .95rem; }
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172923;
+      background: #f5f7f5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #172923;
+      --muted: #5b6b64;
+      --line: #dce5df;
+      --paper: #fff;
+      --green: #165f4b;
+      --green-dark: #104c3c;
+      --green-pale: #e7f2ec;
+      --amber: #704b0b;
+      --amber-bg: #fff7e6;
+      --amber-line: #f0d99c;
+      --red: #982f2f;
+      --red-bg: #fff0ef;
+      --shadow: 0 16px 42px rgba(27, 55, 42, .07);
+      line-height: 1.55;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 0, rgba(214, 235, 222, .62), transparent 34rem),
+        var(--background, #f5f7f5);
+    }
+
+    button, textarea { font: inherit; }
+    button { touch-action: manipulation; }
+
+    :focus-visible {
+      outline: 3px solid #218566;
+      outline-offset: 3px;
+    }
+
+    .page-shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid rgba(220, 229, 223, .8);
+    }
+
+    .brand { display: flex; align-items: center; gap: .75rem; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green);
+      color: white;
+      font-size: .79rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+    .brand-name { font-weight: 750; letter-spacing: -.025em; }
+    .topbar-note, .eyebrow {
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 750;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    .hero { padding: clamp(2.4rem, 7vw, 5.3rem) 0 2rem; }
+    .eyebrow { margin: 0 0 .7rem; color: var(--green); }
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(2.35rem, 6vw, 4.5rem);
+      line-height: 1.02;
+      letter-spacing: -.065em;
+      font-weight: 720;
+    }
+    .hero-copy {
+      max-width: 680px;
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.13rem);
+    }
+    .demo-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      margin-top: 1.25rem;
+      padding: .38rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      color: #42564c;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    .demo-tag::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6d8d79;
+      content: "";
+    }
+
+    .safety-panel {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: .95rem;
+      align-items: start;
+      padding: 1.1rem 1.2rem;
+      border: 1px solid var(--amber-line);
+      border-radius: 14px;
+      background: var(--amber-bg);
+      color: #433617;
+    }
+    .safety-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: #f8e9be;
+      color: var(--amber);
+      font-weight: 850;
+    }
+    .safety-panel h2 { margin: 0 0 .18rem; font-size: .98rem; }
+    .safety-panel p { margin: 0; font-size: .91rem; }
+    .limit-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+      margin: .75rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .limit-list li {
+      padding: .22rem .55rem;
+      border: 1px solid #ead8a8;
+      border-radius: 999px;
+      color: #5f4c20;
+      font-size: .75rem;
+      font-weight: 650;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 2.45rem 0 .85rem;
+    }
+    .section-heading h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
+    .section-heading p { margin: .15rem 0 0; color: var(--muted); font-size: .88rem; }
+    .task-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .task-card {
+      min-width: 0;
+      padding: clamp(1.1rem, 3vw, 1.55rem);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .card-topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-bottom: 1.1rem;
+    }
+    .task-number {
+      color: #718078;
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+    }
+    .task-card h3 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -.04em;
+      line-height: 1.2;
+    }
+    .card-description { min-height: 3.2em; margin: .5rem 0 1.1rem; color: var(--muted); font-size: .91rem; }
+    .mock-label {
+      display: inline-flex;
+      align-items: center;
+      padding: .28rem .56rem;
+      border: 1px solid #dbc8f0;
+      border-radius: 6px;
+      background: #f3edfa;
+      color: #54367e;
+      font-size: .69rem;
+      font-weight: 850;
+      letter-spacing: .07em;
+      white-space: nowrap;
+    }
+
+    label { display: block; margin-bottom: .42rem; font-size: .88rem; font-weight: 720; }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 134px;
+      resize: vertical;
+      padding: .8rem .85rem;
+      border: 1px solid #cbd6cf;
+      border-radius: 10px;
+      background: #fcfdfc;
+      color: var(--ink);
+      line-height: 1.5;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+    textarea::placeholder { color: #88948e; }
+    textarea:focus { border-color: #3b8c70; outline: 0; box-shadow: 0 0 0 3px rgba(59, 140, 112, .14); }
+    textarea[aria-invalid="true"] { border-color: var(--red); }
+    .field-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: .7rem;
+      margin-top: .4rem;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+    .sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .75rem; }
+    .sample-label { margin-right: .12rem; color: var(--muted); font-size: .75rem; }
+    .sample-button {
+      padding: .26rem .55rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f7faf8;
+      color: #365447;
+      cursor: pointer;
+      font-size: .73rem;
+    }
+    .sample-button:hover { border-color: #9dbbac; background: var(--green-pale); }
+
+    .primary-button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
+      margin-top: 1rem;
+      padding: .62rem 1rem;
+      border: 1px solid var(--green);
+      border-radius: 9px;
+      background: var(--green);
+      color: white;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 740;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .primary-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--green-dark); }
+    .primary-button:disabled { cursor: progress; opacity: .7; }
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255,255,255,.45);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    .spinner[hidden] { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    .feedback { min-height: 1.5rem; margin: .75rem 0 0; color: var(--muted); font-size: .85rem; }
+    .feedback.error { color: var(--red); }
+    .feedback.success { color: var(--green-dark); }
+    .result-card {
+      margin-top: .75rem;
+      padding: .9rem;
+      border: 1px solid #cfe0d5;
+      border-radius: 11px;
+      background: #f7fbf8;
+    }
+    .result-card[hidden] { display: none; }
+    .result-heading { display: flex; align-items: center; gap: .5rem; margin: 0 0 .75rem; font-size: .9rem; font-weight: 760; }
+    .success-dot { width: 8px; height: 8px; border-radius: 50%; background: #34805d; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: 0; }
+    .result-grid div { min-width: 0; padding: .65rem; border: 1px solid #e1ebe4; border-radius: 8px; background: white; }
+    .result-grid dt { color: var(--muted); font-size: .72rem; font-weight: 700; }
+    .result-grid dd { margin: .12rem 0 0; overflow-wrap: anywhere; font-size: .96rem; font-weight: 750; }
+    .result-note { margin: .7rem 0 0; color: var(--muted); font-size: .77rem; }
+    details { margin-top: .75rem; }
+    summary { width: fit-content; color: #365447; cursor: pointer; font-size: .8rem; font-weight: 700; }
+    pre {
+      max-height: 260px;
+      overflow: auto;
+      margin: .55rem 0 0;
+      padding: .75rem;
+      border: 1px solid #e1e8e3;
+      border-radius: 8px;
+      background: #f2f6f3;
+      color: #263a30;
+      font: .78rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .footer-note {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1.35rem 0 2.5rem;
+      padding: 1rem 0 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    @media (max-width: 760px) {
+      .page-shell { width: min(100% - 28px, 600px); }
+      .task-grid { grid-template-columns: 1fr; }
+      .card-description { min-height: 0; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .topbar-note { max-width: 140px; text-align: right; line-height: 1.35; }
+    }
+    @media (max-width: 420px) {
+      .page-shell { width: calc(100% - 22px); }
+      .safety-panel { grid-template-columns: 1fr; gap: .55rem; padding: .9rem; }
+      .limit-list li { font-size: .7rem; }
+      .task-card { padding: 1rem; }
+      .footer-note { flex-direction: column; gap: .2rem; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>OpsFlo Assessment Demo</h1>
-    <p class="notice"><strong>Demo only.</strong> Please use sample, non-sensitive data; do not enter personal, confidential, or operationally sensitive information. Task 1 uses a shared, ephemeral SQLite store without a record-history endpoint. Task 5 is an explicitly simulated offline mock; it never contacts an LLM and uses no credentials. Request bodies are limited to 16 KiB, and the demo allows up to 10 submissions per minute per observed client address. Stored data may reset when the service restarts or redeploys.</p>
-  </header>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="OpsFlo assessment demo">
+        <span class="brand-mark" aria-hidden="true">OF</span>
+        <span class="brand-name">OpsFlo assessment</span>
+      </div>
+      <span class="topbar-note">Limited demo · Not production software</span>
+    </header>
 
-  <main>
-    <section aria-labelledby="task1-title">
-      <h2 id="task1-title">Task 1 — Maintenance complaint</h2>
-      <form id="complaint-form">
-        <label for="complaint">Describe the maintenance issue (up to 1,500 characters)</label>
-        <textarea id="complaint" name="complaint" maxlength="1500" required></textarea>
-        <button type="submit">Classify and store</button>
-      </form>
-      <pre id="complaint-result" aria-live="polite"></pre>
-    </section>
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">Two task demonstrations</p>
+        <h1 id="page-title">Maintenance workflows, made tangible.</h1>
+        <p class="hero-copy">Explore a complaint classification flow and a simulated structured-tool flow. This is a limited assessment demo, not a production service.</p>
+        <span class="demo-tag">Assessment demo · sample data only</span>
+      </section>
 
-    <section aria-labelledby="task5-title">
-      <h2 id="task5-title">Task 5 — Tool calling (offline simulation)</h2>
-      <p class="subtle">Try a complete request such as “Calculate downtime for 5 hours at 2000 per hour”, “Estimate repair cost with 5000 parts and 3000 labour”, or “Summarize this maintenance report: The motor stopped. The bearing is damaged.”</p>
-      <form id="tool-form">
-        <label for="query">Request (up to 2,000 characters)</label>
-        <textarea id="query" name="query" maxlength="2000" required></textarea>
-        <button type="submit">Run offline mock</button>
-      </form>
-      <pre id="tool-result" aria-live="polite"></pre>
-    </section>
-  </main>
+      <aside class="safety-panel" aria-labelledby="safety-title">
+        <span class="safety-icon" aria-hidden="true">!</span>
+        <div>
+          <h2 id="safety-title">Use sample, non-sensitive data only</h2>
+          <p>Do not enter personal, confidential, or operationally sensitive information. Task 1 writes to a shared ephemeral SQLite database; the response shows only your submission and there is no history view. Data may reset, and older records are removed when the storage cap is reached.</p>
+          <ul class="limit-list" aria-label="Demo limits">
+            <li>16 KiB request body max</li>
+            <li>10 submissions/minute per observed address</li>
+            <li>Up to 500 Task 1 records</li>
+            <li>1,500 / 2,000 character field limits</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="section-heading">
+        <div>
+          <h2>Try a sample workflow</h2>
+          <p>Inputs stay in this request flow; the app does not expose a shared record history.</p>
+        </div>
+      </div>
+
+      <div class="task-grid">
+        <section class="task-card" aria-labelledby="task1-title">
+          <div class="card-topline">
+            <span class="task-number">01 / TASK 1</span>
+            <span class="task-number">CLASSIFY + STORE</span>
+          </div>
+          <h3 id="task1-title">Maintenance complaint</h3>
+          <p class="card-description">Describe an equipment issue. The existing classifier assigns a category and priority, then stores it in the demo database.</p>
+          <form id="complaint-form" novalidate>
+            <label for="complaint">What happened?</label>
+            <textarea id="complaint" name="complaint" maxlength="1500" required aria-describedby="complaint-help complaint-count complaint-feedback" placeholder="Example: Motor wiring is damaged"></textarea>
+            <div class="field-meta">
+              <span id="complaint-help">Keep it brief; 1,500 characters maximum.</span>
+              <span id="complaint-count" aria-live="off">0 / 1,500</span>
+            </div>
+            <div class="sample-row" aria-label="Task 1 sample inputs">
+              <span class="sample-label">Fill sample:</span>
+              <button class="sample-button" type="button" data-fill="complaint" data-value="Motor wiring is damaged">Wiring damage</button>
+              <button class="sample-button" type="button" data-fill="complaint" data-value="Temperature sensor is not responding">Sensor fault</button>
+            </div>
+            <button class="primary-button" type="submit">
+              <span class="button-label">Classify complaint</span>
+              <span class="spinner" aria-hidden="true" hidden></span>
+            </button>
+            <p class="feedback" id="complaint-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <div class="result-card" id="complaint-result" aria-live="polite" hidden>
+            <p class="result-heading"><span class="success-dot" aria-hidden="true"></span>Saved in the demo database</p>
+            <dl class="result-grid">
+              <div><dt>Category</dt><dd id="complaint-category"></dd></div>
+              <div><dt>Priority</dt><dd id="complaint-priority"></dd></div>
+            </dl>
+            <p class="result-note">Only this submission's result is returned. The database is shared, temporary, and capped.</p>
+            <details>
+              <summary>View structured response</summary>
+              <pre id="complaint-json"></pre>
+            </details>
+          </div>
+        </section>
+
+        <section class="task-card" aria-labelledby="task5-title">
+          <div class="card-topline">
+            <span class="task-number">05 / TASK 5</span>
+            <span class="mock-label">OFFLINE MOCK · NO LIVE LLM</span>
+          </div>
+          <h3 id="task5-title">Structured tool calling</h3>
+          <p class="card-description">A deterministic local mock selects from the existing tool definitions and runs the normal validation/execution flow. It does not contact a model or use credentials.</p>
+          <form id="tool-form" novalidate>
+            <label for="query">What would you like to try?</label>
+            <textarea id="query" name="query" maxlength="2000" required aria-describedby="query-help query-count tool-feedback" placeholder="Example: Calculate downtime for 5 hours at 2000 per hour"></textarea>
+            <div class="field-meta">
+              <span id="query-help">Use a complete example; 2,000 characters maximum.</span>
+              <span id="query-count" aria-live="off">0 / 2,000</span>
+            </div>
+            <div class="sample-row" aria-label="Task 5 sample inputs">
+              <span class="sample-label">Fill sample:</span>
+              <button class="sample-button" type="button" data-fill="query" data-value="Calculate downtime for 5 hours at 2000 per hour">Downtime</button>
+              <button class="sample-button" type="button" data-fill="query" data-value="Estimate repair cost with 5000 parts and 3000 labour">Repair cost</button>
+            </div>
+            <button class="primary-button" type="submit">
+              <span class="button-label">Run offline mock</span>
+              <span class="spinner" aria-hidden="true" hidden></span>
+            </button>
+            <p class="feedback" id="tool-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <div class="result-card" id="tool-result" aria-live="polite" hidden>
+            <p class="result-heading"><span class="success-dot" aria-hidden="true"></span><span id="tool-result-title">Offline mock result</span></p>
+            <p id="tool-result-text"></p>
+            <details>
+              <summary>View simulated structured response</summary>
+              <pre id="tool-json"></pre>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer-note">
+      <span>Limited demo · no production-readiness claim</span>
+      <span>Task 5 is simulated offline; no LLM request is made.</span>
+    </footer>
+  </div>
+
   <script>
-    async function submitJson(form, endpoint, outputId, field) {
-      const output = document.getElementById(outputId);
-      const button = form.querySelector("button");
-      button.disabled = true;
-      output.textContent = "Processing...";
-      try {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ [field]: form.elements[field].value })
-        });
-        const data = await response.json();
-        output.textContent = JSON.stringify(data, null, 2);
-      } catch {
-        output.textContent = "Request failed. Please try again.";
-      } finally {
-        button.disabled = false;
+    const formConfig = [
+      {
+        formId: "complaint-form",
+        inputId: "complaint",
+        countId: "complaint-count",
+        feedbackId: "complaint-feedback",
+        resultId: "complaint-result",
+        endpoint: "/api/task1/complaints",
+        field: "complaint",
+        limit: 1500
+      },
+      {
+        formId: "tool-form",
+        inputId: "query",
+        countId: "query-count",
+        feedbackId: "tool-feedback",
+        resultId: "tool-result",
+        endpoint: "/api/task5/query",
+        field: "query",
+        limit: 2000
+      }
+    ];
+
+    function setFeedback(element, message, kind) {
+      element.textContent = message;
+      element.className = `feedback${kind ? ` ${kind}` : ""}`;
+      element.setAttribute("role", kind === "error" ? "alert" : "status");
+    }
+
+    function clearResult(config) {
+      document.getElementById(config.resultId).hidden = true;
+      setFeedback(document.getElementById(config.feedbackId), "", "");
+    }
+
+    function setBusy(form, busy, idleLabel) {
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = busy;
+      button.querySelector(".button-label").textContent = busy ? "Working..." : idleLabel;
+      button.querySelector(".spinner").hidden = !busy;
+      form.setAttribute("aria-busy", String(busy));
+    }
+
+    function explainHttpError(response, data) {
+      if (response.status === 413) return "This request exceeds the 16 KiB body limit. Shorten it and try again.";
+      if (response.status === 429) {
+        const seconds = response.headers.get("Retry-After");
+        return `Submission limit reached. Please wait${seconds ? ` about ${seconds} seconds` : ""} before trying again.`;
+      }
+      if (response.status === 422) return data.error || "Check the input and length limit, then try again.";
+      return data.error || "The demo could not process this request. Please try again.";
+    }
+
+    async function postJson(endpoint, field, value) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [field]: value })
+      });
+      const data = await response.json().catch(() => ({}));
+      return { response, data };
+    }
+
+    async function handleComplaint(data) {
+      document.getElementById("complaint-category").textContent = data.category;
+      document.getElementById("complaint-priority").textContent = data.priority;
+      document.getElementById("complaint-json").textContent = JSON.stringify(data, null, 2);
+      document.getElementById("complaint-result").hidden = false;
+      setFeedback(
+        document.getElementById("complaint-feedback"),
+        "Classification complete. The database is temporary and shared by this demo.",
+        "success"
+      );
+    }
+
+    async function handleToolResult(data) {
+      const result = document.getElementById("tool-result");
+      const title = document.getElementById("tool-result-title");
+      const text = document.getElementById("tool-result-text");
+      document.getElementById("tool-json").textContent = JSON.stringify(data, null, 2);
+      result.hidden = false;
+      if (data.status === "error") {
+        title.textContent = "Mock tool rejected the request";
+        text.textContent = data.validation_error || "The mock could not use this request.";
+        setFeedback(document.getElementById("tool-feedback"), "No live LLM was contacted.", "error");
+      } else if (data.status === "no_tool") {
+        title.textContent = "No simulated tool selected";
+        text.textContent = data.final_result?.answer || "Try one of the sample requests above.";
+        setFeedback(document.getElementById("tool-feedback"), "Offline mock only; no live LLM was contacted.", "");
+      } else {
+        title.textContent = "Offline mock result";
+        text.textContent = data.llm_response || "The simulated tool completed.";
+        setFeedback(document.getElementById("tool-feedback"), "Completed by the offline mock; no live LLM was contacted.", "success");
       }
     }
-    document.getElementById("complaint-form").addEventListener("submit", event => {
-      event.preventDefault();
-      submitJson(event.currentTarget, "/api/task1/complaints", "complaint-result", "complaint");
-    });
-    document.getElementById("tool-form").addEventListener("submit", event => {
-      event.preventDefault();
-      submitJson(event.currentTarget, "/api/task5/query", "tool-result", "query");
+
+    for (const config of formConfig) {
+      const form = document.getElementById(config.formId);
+      const input = document.getElementById(config.inputId);
+      const counter = document.getElementById(config.countId);
+      const idleLabel = form.querySelector(".button-label").textContent;
+      const updateCount = () => { counter.textContent = `${input.value.length.toLocaleString()} / ${config.limit.toLocaleString()}`; };
+
+      input.addEventListener("input", () => {
+        input.setAttribute("aria-invalid", "false");
+        updateCount();
+        clearResult(config);
+      });
+      updateCount();
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        clearResult(config);
+        if (!input.value.trim()) {
+          input.setAttribute("aria-invalid", "true");
+          setFeedback(document.getElementById(config.feedbackId), "Enter a non-empty request using sample, non-sensitive data.", "error");
+          input.focus();
+          return;
+        }
+        if (input.value.length > config.limit) {
+          input.setAttribute("aria-invalid", "true");
+          setFeedback(document.getElementById(config.feedbackId), `Keep the input within ${config.limit.toLocaleString()} characters.`, "error");
+          input.focus();
+          return;
+        }
+
+        setBusy(form, true, idleLabel);
+        setFeedback(document.getElementById(config.feedbackId), "Processing your request...", "");
+        try {
+          const { response, data } = await postJson(config.endpoint, config.field, input.value);
+          if (!response.ok) {
+            setFeedback(document.getElementById(config.feedbackId), explainHttpError(response, data), "error");
+          } else if (config.field === "complaint") {
+            await handleComplaint(data);
+          } else {
+            await handleToolResult(data);
+          }
+        } catch {
+          setFeedback(document.getElementById(config.feedbackId), "Could not reach the demo service. Check the connection and try again.", "error");
+        } finally {
+          setBusy(form, false, idleLabel);
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-fill]").forEach(button => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.fill);
+        input.value = button.dataset.value;
+        input.setAttribute("aria-invalid", "false");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.focus();
+      });
     });
   </script>
 </body>
