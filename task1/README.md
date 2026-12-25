@@ -21,8 +21,8 @@ Use `--database path/to/file.db` to select a different database.
 - Priority is `High` for stopped, burning, overheating, smoke, hazard, fire, or failure
   language; `Medium` for reduced, intermittent, vibration, noise, or inaccurate language;
   otherwise `Low`.
-- Wiring/cable text combined with damage language, such as "Motor wiring is damaged",
-  is a contextual `Electrical`/`High` case.
+- Wiring/cable text combined with damage language (damaged, frayed, cut, broken, or
+  exposed), such as "Motor wiring is damaged", is a contextual `Electrical`/`High` case.
 
 ## SQL
 

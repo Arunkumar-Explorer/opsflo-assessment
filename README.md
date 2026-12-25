@@ -49,12 +49,13 @@ sample_outputs/
 ## Prerequisites
 
 - Python 3.10 or newer
-- No package installation is required
+- The Task 1 and Task 5 CLI logic uses the standard library.
+- Install `requirements.txt` to run the web UI; install `requirements-test.txt` to run the web UI tests.
 - Task 5 live mode additionally requires an OpenAI-compatible API credential
 
 ## Setup
 
-From the repository root, run:
+After preparing the environment with the required test dependencies, run:
 
 ```powershell
 python -m unittest discover -s tests -v

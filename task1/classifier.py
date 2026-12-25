@@ -28,8 +28,18 @@ MEDIUM_TERMS = (
 )
 
 
+def _has_wiring_damage(text: str) -> bool:
+    return (
+        any(term in text for term in ("wire", "wiring", "cable"))
+        and any(term in text for term in ("damaged", "frayed", "cut", "broken", "exposed"))
+    )
+
+
 def classify_category(complaint: str) -> str:
     text = complaint.lower()
+    if _has_wiring_damage(text):
+        return "Electrical"
+
     matches = []
     if any(term in text for term in ELECTRICAL_TERMS):
         matches.append("Electrical")
@@ -48,11 +58,7 @@ def classify_category(complaint: str) -> str:
 
 def assign_priority(complaint: str) -> str:
     text = complaint.lower()
-    wiring_damage = (
-        any(term in text for term in ("wire", "wiring", "cable"))
-        and any(term in text for term in ("damaged", "frayed", "cut", "broken", "exposed"))
-    )
-    if wiring_damage:
+    if _has_wiring_damage(text):
         return "High"
     if any(term in text for term in HIGH_TERMS):
         return "High"

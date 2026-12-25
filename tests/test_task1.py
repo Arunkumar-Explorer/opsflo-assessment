@@ -31,6 +31,11 @@ class MaintenanceTests(unittest.TestCase):
         self.assertEqual(classify_category("The machine is not responding"), "Unknown")
         self.assertEqual(classify_category("Temperature sensor is not responding"), "Sensor")
 
+    def test_broken_wiring_is_electrical_high_priority(self) -> None:
+        complaint = "The motor cable is broken"
+        self.assertEqual(classify_category(complaint), "Electrical")
+        self.assertEqual(assign_priority(complaint), "High")
+
     def test_validation_rejects_unknown_labels(self) -> None:
         with self.assertRaises(ValueError):
             MaintenanceResult("test", "Software", "Low")

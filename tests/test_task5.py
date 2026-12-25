@@ -34,6 +34,11 @@ class Task5Tests(unittest.TestCase):
         )
         self.assertIn("The motor stopped.", summary["summary"])
 
+    def test_summary_stays_within_limit_for_unbroken_text(self) -> None:
+        summary = generate_summary("A" * 5000)["summary"]
+        self.assertLessEqual(len(summary), 280)
+        self.assertTrue(summary.endswith("..."))
+
     def test_strict_number_validation(self) -> None:
         self.assertEqual(
             validate_arguments("calculate_downtime", {"hours": 5, "cost_per_hour": 2000}),
@@ -88,6 +93,44 @@ class Task5Tests(unittest.TestCase):
         self.assertEqual(output["selected_tool"], "calculate_downtime")
         self.assertEqual(output["final_result"]["result"]["total_cost"], 10000)
         self.assertEqual(output["status"], "success")
+        self.assertEqual(len(provider.calls), 2)
+
+    def test_mock_summary_tool_call_cycle(self) -> None:
+        provider = MockProvider(
+            {
+                "choices": [
+                    {
+                        "message": {
+                            "role": "assistant",
+                            "content": None,
+                            "tool_calls": [
+                                {
+                                    "id": "call-summary",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "generate_summary",
+                                        "arguments": (
+                                            '{"report_text": "The motor stopped. '
+                                            'The bearing is damaged."}'
+                                        ),
+                                    },
+                                }
+                            ],
+                        }
+                    }
+                ]
+            }
+        )
+        output = run_tool_calling_query(
+            provider,
+            "Summarize this maintenance report: The motor stopped. The bearing is damaged.",
+        )
+        self.assertEqual(output["status"], "success")
+        self.assertEqual(output["selected_tool"], "generate_summary")
+        self.assertEqual(
+            output["final_result"]["result"]["summary"],
+            "The motor stopped. The bearing is damaged.",
+        )
         self.assertEqual(len(provider.calls), 2)
 
     def test_mock_no_tool_request(self) -> None:
